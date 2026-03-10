@@ -75,4 +75,12 @@ public class CategoryServiceImpl implements CategoryService {
         this.repository.save(categoryDb);
     }
 
+     @Override
+    public void activate(Long id) {
+        Category categoryDb = this.repository.findById(id).orElseThrow(() -> new CategoryNotFoundException());
+        categoryDb.setActive(true);
+        categoryDb.setUpdatedAt(LocalDateTime.now());
+        this.repository.save(categoryDb);
+    }
+
 }

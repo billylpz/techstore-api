@@ -1,5 +1,6 @@
 package com.billy.techstore.shared.controller;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -61,6 +63,12 @@ public abstract class BaseController<E, S extends CommonService<E>> {
         this.service.delete(id);
 
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @PatchMapping("/{id}/activate")
+    public ResponseEntity<?> activateProduct(@PathVariable Long id) {
+        this.service.activate(id);
+        return ResponseEntity.ok(Collections.singletonMap("message","Recurso activado!"));
     }
 
     // validation method

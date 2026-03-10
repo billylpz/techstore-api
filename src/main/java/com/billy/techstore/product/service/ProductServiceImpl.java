@@ -66,7 +66,19 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public ProductDto save(ProductDto dto) {
-        return this.mapper.toDto(this.repository.save(this.mapper.toEntity(dto)));
+        // buscamos la category y la asignamos
+        Category category = this.categoryRepository.findById(dto.getCategory().getId())
+                .orElseThrow(() -> new CategoryNotFoundException());
+
+        // buscamos la brand y la asignamos
+        Brand brand = this.brandRepository.findById(dto.getBrand().getId())
+                .orElseThrow(() -> new BrandNotFoundException());
+
+        Product product = this.mapper.toEntity(dto);
+        product.setCategory(category);
+        product.setBrand(brand);
+
+        return this.mapper.toDto(this.repository.save(product));
     }
 
     @Override
@@ -77,6 +89,7 @@ public class ProductServiceImpl implements ProductService {
         productDb.setDescription(dto.getDescription());
         productDb.setPrice(dto.getPrice());
         productDb.setStock(dto.getStock());
+        productDb.setUpdatedAt(LocalDateTime.now());
         // imagen
 
         // buscamos la category y la asignamos
@@ -97,6 +110,14 @@ public class ProductServiceImpl implements ProductService {
     public void delete(Long id) {
         Product productDb = this.repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
         productDb.setActive(false);
+        productDb.setUpdatedAt(LocalDateTime.now());
+        this.repository.save(productDb);
+    }
+
+    @Override
+    public void activate(Long id) {
+        Product productDb = this.repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
+        productDb.setActive(true);
         productDb.setUpdatedAt(LocalDateTime.now());
         this.repository.save(productDb);
     }

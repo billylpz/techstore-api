@@ -80,4 +80,12 @@ public class BrandServiceImpl implements BrandService {
         this.repository.save(brandDb);
     }
 
+     @Override
+    public void activate(Long id) {
+         Brand brandDb = this.repository.findById(id).orElseThrow(() -> new BrandNotFoundException());
+        brandDb.setActive(true);
+        brandDb.setUpdatedAt(LocalDateTime.now());
+        this.repository.save(brandDb);
+    }
+
 }

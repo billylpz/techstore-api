@@ -16,4 +16,6 @@ public interface CommonService<E> {
     E update(E dto, Long id);
 
     void delete(Long id);
+
+    void activate(Long id);
 }
