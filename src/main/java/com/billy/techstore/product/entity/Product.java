@@ -70,5 +70,6 @@ public class Product {
     @PrePersist
     private void prePersist(){
         this.createdAt= LocalDateTime.now();
+        this.active=true;
     }
 }

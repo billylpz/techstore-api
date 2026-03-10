@@ -36,6 +36,7 @@ public class Category {
     @PrePersist
     private void prePersist(){
         this.createdAt= LocalDateTime.now();
+        this.active=true;
     }
 
 }
