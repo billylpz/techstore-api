@@ -2,12 +2,12 @@ package com.billy.techstore.shared.interfaces;
 
 import org.springframework.data.domain.Pageable;
 
-import com.billy.techstore.shared.dto.PageResponse;
+import com.billy.techstore.shared.dto.PageResponseDto;
 
 public interface CommonService<E> {
-    PageResponse<E> findAll(Pageable pageable);
+    PageResponseDto<E> findAll(Pageable pageable);
 
-    PageResponse<E> findAllActive(Pageable pageable);
+    PageResponseDto<E> findAllActive(Pageable pageable);
 
     E findById(Long id);
 
