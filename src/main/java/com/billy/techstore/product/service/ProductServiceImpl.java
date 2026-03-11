@@ -2,124 +2,92 @@ package com.billy.techstore.product.service;
 
 import java.time.LocalDateTime;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
 import com.billy.techstore.brand.entity.Brand;
 import com.billy.techstore.brand.exception.BrandNotFoundException;
 import com.billy.techstore.brand.repository.BrandRepository;
 import com.billy.techstore.category.entity.Category;
 import com.billy.techstore.category.exception.CategoryNotFoundException;
 import com.billy.techstore.category.repository.CategoryRepository;
-import com.billy.techstore.mapper.ProductMapper;
 import com.billy.techstore.product.dto.ProductDto;
 import com.billy.techstore.product.entity.Product;
 import com.billy.techstore.product.exception.ProductNotFoundException;
 import com.billy.techstore.product.repository.ProductRepository;
-import com.billy.techstore.shared.dto.PageResponse;
-
-import lombok.RequiredArgsConstructor;
+import com.billy.techstore.shared.mapper.ProductMapper;
+import com.billy.techstore.shared.service.CommonServiceImpl;
 
 @Service
-@RequiredArgsConstructor
-public class ProductServiceImpl implements ProductService {
-    private final ProductRepository repository;
-    private final ProductMapper mapper;
-    private final CategoryRepository categoryRepository;
-    private final BrandRepository brandRepository;
+public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, ProductRepository, ProductMapper>
+                implements ProductService {
+        private final CategoryRepository categoryRepository;
+        private final BrandRepository brandRepository;
 
-    @Override
-    public PageResponse<ProductDto> findAll(Pageable pageable) {
-        Page<ProductDto> page = this.repository.findAll(pageable)
-                .map(product -> this.mapper.toDto(product));
+        public ProductServiceImpl(ProductRepository repository,
+                        ProductMapper mapper,
+                        CategoryRepository categoryRepository,
+                        BrandRepository brandRepository) {
 
-        return new PageResponse<>(page.getContent(),
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages(),
-                page.isFirst(),
-                page.isLast());
-    }
+                super(repository, mapper);
+                this.categoryRepository = categoryRepository;
+                this.brandRepository = brandRepository;
 
-    @Override
-    public PageResponse<ProductDto> findAllActive(Pageable pageable) {
-        Page<ProductDto> page = this.repository.findByActiveTrue(pageable)
-                .map(product -> this.mapper.toDto(product));
+        }
 
-        return new PageResponse<>(page.getContent(),
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages(),
-                page.isFirst(),
-                page.isLast());
-    }
+        @Override
+        public ProductDto findById(Long id) {
+                return super.findById(id, () -> new ProductNotFoundException());
+        }
 
-    @Override
-    public ProductDto findById(Long id) {
-        return this.repository.findById(id)
-                .map(product -> this.mapper.toDto(product))
-                .orElseThrow(() -> new ProductNotFoundException());
-    }
+        @Override
+        public ProductDto save(ProductDto dto) {
+                // buscamos la category y la asignamos
+                Category category = this.categoryRepository.findById(dto.getCategory().getId())
+                                .orElseThrow(() -> new CategoryNotFoundException());
 
-    @Override
-    public ProductDto save(ProductDto dto) {
-        // buscamos la category y la asignamos
-        Category category = this.categoryRepository.findById(dto.getCategory().getId())
-                .orElseThrow(() -> new CategoryNotFoundException());
+                // buscamos la brand y la asignamos
+                Brand brand = this.brandRepository.findById(dto.getBrand().getId())
+                                .orElseThrow(() -> new BrandNotFoundException());
 
-        // buscamos la brand y la asignamos
-        Brand brand = this.brandRepository.findById(dto.getBrand().getId())
-                .orElseThrow(() -> new BrandNotFoundException());
+                Product product = mapper.toEntity(dto);
+                product.setCategory(category);
+                product.setBrand(brand);
 
-        Product product = this.mapper.toEntity(dto);
-        product.setCategory(category);
-        product.setBrand(brand);
+                return mapper.toDto(repository.save(product));
+        }
 
-        return this.mapper.toDto(this.repository.save(product));
-    }
+        @Override
+        public ProductDto update(ProductDto dto, Long id) {
+                Product productDb = repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
 
-    @Override
-    public ProductDto update(ProductDto dto, Long id) {
-        Product productDb = this.repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
+                productDb.setName(dto.getName());
+                productDb.setDescription(dto.getDescription());
+                productDb.setPrice(dto.getPrice());
+                productDb.setStock(dto.getStock());
+                productDb.setUpdatedAt(LocalDateTime.now());
+                // imagen
 
-        productDb.setName(dto.getName());
-        productDb.setDescription(dto.getDescription());
-        productDb.setPrice(dto.getPrice());
-        productDb.setStock(dto.getStock());
-        productDb.setUpdatedAt(LocalDateTime.now());
-        // imagen
+                // buscamos la category y la asignamos
+                Category category = categoryRepository.findById(dto.getCategory().getId())
+                                .orElseThrow(() -> new CategoryNotFoundException());
+                productDb.setCategory(category);
 
-        // buscamos la category y la asignamos
-        Category category = this.categoryRepository.findById(dto.getCategory().getId())
-                .orElseThrow(() -> new CategoryNotFoundException());
-        productDb.setCategory(category);
+                // buscamos la brand y la asignamos
+                Brand brand = brandRepository.findById(dto.getBrand().getId())
+                                .orElseThrow(() -> new BrandNotFoundException());
+                productDb.setBrand(brand);
 
-        // buscamos la brand y la asignamos
-        Brand brand = this.brandRepository.findById(dto.getBrand().getId())
-                .orElseThrow(() -> new BrandNotFoundException());
-        productDb.setBrand(brand);
+                return mapper.toDto(repository.save(productDb));
 
-        return this.mapper.toDto(this.repository.save(productDb));
+        }
 
-    }
+        @Override
+        public void delete(Long id) {
+                super.delete(id, () -> new ProductNotFoundException());
+        }
 
-    @Override
-    public void delete(Long id) {
-        Product productDb = this.repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
-        productDb.setActive(false);
-        productDb.setUpdatedAt(LocalDateTime.now());
-        this.repository.save(productDb);
-    }
-
-    @Override
-    public void activate(Long id) {
-        Product productDb = this.repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
-        productDb.setActive(true);
-        productDb.setUpdatedAt(LocalDateTime.now());
-        this.repository.save(productDb);
-    }
+        @Override
+        public void activate(Long id) {
+                super.activate(id, () -> new ProductNotFoundException());
+        }
 
 }
