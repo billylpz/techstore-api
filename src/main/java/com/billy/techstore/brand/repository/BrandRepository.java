@@ -1,11 +1,8 @@
 package com.billy.techstore.brand.repository;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.billy.techstore.brand.entity.Brand;
+import com.billy.techstore.shared.repository.BaseRepository;
 
-public interface BrandRepository extends JpaRepository<Brand,Long>{
-    Page<Brand> findByActiveTrue(Pageable pageable);
+public interface BrandRepository extends BaseRepository<Brand>{
 }
