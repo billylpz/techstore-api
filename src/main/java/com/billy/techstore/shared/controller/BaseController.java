@@ -26,48 +26,47 @@ import lombok.RequiredArgsConstructor;
 public abstract class BaseController<E, S extends CommonService<E>> {
     protected final S service;
 
-    @GetMapping("/page-all")
+    @GetMapping
     public ResponseEntity<?> getPageAll(@PageableDefault(page = 0, size = 10) Pageable pageable) {
-        return ResponseEntity.ok(this.service.findAll(pageable));
+        return ResponseEntity.ok(service.findAll(pageable));
     }
 
-    @GetMapping("/page-active")
+    @GetMapping("/active")
     public ResponseEntity<?> getPageActive(@PageableDefault(page = 0, size = 10) Pageable pageable) {
-        return ResponseEntity.ok(this.service.findAllActive(pageable));
+        return ResponseEntity.ok(service.findAllActive(pageable));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:[0-9]+}")
     public ResponseEntity<?> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(this.service.findById(id));
+        return ResponseEntity.ok(service.findById(id));
 
     }
 
     @PostMapping
     public ResponseEntity<?> post(@RequestBody @Valid E dto, BindingResult rs) {
         if (rs.hasErrors()) {
-            return this.validate(rs);
+            return validate(rs);
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(this.service.save(dto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.save(dto));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<?> put(@RequestBody @Valid E dto, BindingResult rs, @PathVariable Long id) {
         if (rs.hasErrors()) {
-            return this.validate(rs);
+            return validate(rs);
         }
-        return ResponseEntity.status(HttpStatus.OK).body(this.service.update(dto, id));
+        return ResponseEntity.status(HttpStatus.OK).body(service.update(dto, id));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteById(@PathVariable Long id) {
-        this.service.delete(id);
-
+        service.delete(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @PatchMapping("/{id}/activate")
     public ResponseEntity<?> activateProduct(@PathVariable Long id) {
-        this.service.activate(id);
+        service.activate(id);
         return ResponseEntity.ok(Collections.singletonMap("message","Recurso activado!"));
     }
 
