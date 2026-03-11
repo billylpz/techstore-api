@@ -41,11 +41,11 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
         @Override
         public ProductDto save(ProductDto dto) {
                 // buscamos la category y la asignamos
-                Category category = this.categoryRepository.findById(dto.getCategory().getId())
+                Category category = categoryRepository.findById(dto.getCategory().getId())
                                 .orElseThrow(() -> new CategoryNotFoundException());
 
                 // buscamos la brand y la asignamos
-                Brand brand = this.brandRepository.findById(dto.getBrand().getId())
+                Brand brand = brandRepository.findById(dto.getBrand().getId())
                                 .orElseThrow(() -> new BrandNotFoundException());
 
                 Product product = mapper.toEntity(dto);

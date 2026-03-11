@@ -21,7 +21,7 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
 
     @Override
     public PageResponseDto<D> findAll(Pageable pageable) {
-        Page<D> page = this.repository.findAll(pageable)
+        Page<D> page = repository.findAll(pageable)
                 .map(entity -> mapper.toDto(entity));
 
         return new PageResponseDto<D>(page.getContent(),
