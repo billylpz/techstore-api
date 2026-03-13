@@ -26,8 +26,6 @@ public class ProductDto {
     @Min(1)
     private Integer stock;
 
-    private String imageUrl;
-
     private Boolean active;
 
     private LocalDateTime createdAt;

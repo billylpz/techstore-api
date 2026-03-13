@@ -34,9 +34,6 @@ public class Product extends BaseEntity{
     @Column(nullable = false)
     private Integer stock;
 
-    @Column
-    private String imageUrl;
-
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
