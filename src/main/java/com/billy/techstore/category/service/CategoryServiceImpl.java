@@ -1,13 +1,14 @@
 package com.billy.techstore.category.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.billy.techstore.category.dto.CategoryDto;
 import com.billy.techstore.category.entity.Category;
 import com.billy.techstore.category.exception.CategoryNotFoundException;
 import com.billy.techstore.category.repository.CategoryRepository;
 import com.billy.techstore.shared.mapper.CategoryMapper;
 import com.billy.techstore.shared.service.CommonServiceImpl;
-
 
 @Service
 public class CategoryServiceImpl extends CommonServiceImpl<CategoryDto, Category, CategoryRepository, CategoryMapper>
@@ -19,14 +20,16 @@ public class CategoryServiceImpl extends CommonServiceImpl<CategoryDto, Category
 
     @Override
     public CategoryDto findById(Long id) {
-        return super.findById(id, ()->new CategoryNotFoundException());
+        return super.findById(id, () -> new CategoryNotFoundException());
     }
 
+    @Transactional
     @Override
     public CategoryDto save(CategoryDto dto) {
         return mapper.toDto(repository.save(mapper.toEntity(dto)));
     }
 
+    @Transactional
     @Override
     public CategoryDto update(CategoryDto dto, Long id) {
         Category categoryDb = repository.findById(id).orElseThrow(() -> new CategoryNotFoundException());
@@ -36,12 +39,12 @@ public class CategoryServiceImpl extends CommonServiceImpl<CategoryDto, Category
 
     @Override
     public void delete(Long id) {
-        super.delete(id, ()->new CategoryNotFoundException());
+        super.delete(id, () -> new CategoryNotFoundException());
     }
 
     @Override
     public void activate(Long id) {
-        super.activate(id, ()->new CategoryNotFoundException());
+        super.activate(id, () -> new CategoryNotFoundException());
     }
 
 }

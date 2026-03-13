@@ -3,6 +3,8 @@ package com.billy.techstore.product.service;
 import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.billy.techstore.brand.entity.Brand;
 import com.billy.techstore.brand.exception.BrandNotFoundException;
 import com.billy.techstore.brand.repository.BrandRepository;
@@ -33,11 +35,13 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
 
         }
 
+       
         @Override
         public ProductDto findById(Long id) {
                 return super.findById(id, () -> new ProductNotFoundException());
         }
 
+        @Transactional
         @Override
         public ProductDto save(ProductDto dto) {
                 // buscamos la category y la asignamos
@@ -55,6 +59,7 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 return mapper.toDto(repository.save(product));
         }
 
+        @Transactional
         @Override
         public ProductDto update(ProductDto dto, Long id) {
                 Product productDb = repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
@@ -80,11 +85,12 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
 
         }
 
+         
         @Override
         public void delete(Long id) {
                 super.delete(id, () -> new ProductNotFoundException());
         }
-
+ 
         @Override
         public void activate(Long id) {
                 super.activate(id, () -> new ProductNotFoundException());

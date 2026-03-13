@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.billy.techstore.shared.dto.PageResponseDto;
 import com.billy.techstore.shared.entity.BaseEntity;
@@ -19,6 +20,7 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
     protected final R repository;
     protected final M mapper;
 
+    @Transactional(readOnly=true)
     @Override
     public PageResponseDto<D> findAll(Pageable pageable) {
         Page<D> page = repository.findAll(pageable)
@@ -33,6 +35,7 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                 page.isLast());
     }
 
+    @Transactional(readOnly=true)
     @Override
     public PageResponseDto<D> findAllActive(Pageable pageable) {
         Page<D> page = repository.findByActiveTrue(pageable)
@@ -47,18 +50,21 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                 page.isLast());
     }
 
+    @Transactional(readOnly=true)
     protected D findById(Long id, Supplier<RuntimeException> exceptionSupplier) {
         return repository.findById(id)
                 .map(entity -> mapper.toDto(entity))
                 .orElseThrow(exceptionSupplier);
     }
 
+    @Transactional
     protected void delete(Long id, Supplier<RuntimeException> exceptionSupplier) {
         E entity = repository.findById(id).orElseThrow(exceptionSupplier);
         entity.setActive(false);
         this.repository.save(entity);
     }
 
+    @Transactional
     protected void activate(Long id, Supplier<RuntimeException> exceptionSupplier) {
         E entity = repository.findById(id).orElseThrow(exceptionSupplier);
         entity.setActive(true);
