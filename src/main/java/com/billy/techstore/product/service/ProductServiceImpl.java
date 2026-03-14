@@ -2,6 +2,8 @@ package com.billy.techstore.product.service;
 
 import java.time.LocalDateTime;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +17,7 @@ import com.billy.techstore.product.dto.ProductDto;
 import com.billy.techstore.product.entity.Product;
 import com.billy.techstore.product.exception.ProductNotFoundException;
 import com.billy.techstore.product.repository.ProductRepository;
+import com.billy.techstore.shared.dto.PageResponseDto;
 import com.billy.techstore.shared.mapper.ProductMapper;
 import com.billy.techstore.shared.service.CommonServiceImpl;
 
@@ -35,10 +38,23 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
 
         }
 
-       
         @Override
         public ProductDto findById(Long id) {
                 return super.findById(id, () -> new ProductNotFoundException());
+        }
+
+        @Transactional(readOnly = true)
+        @Override
+        public PageResponseDto<ProductDto> findByNameContainingIgnoreCase(String name, Pageable pageable) {
+                Page<ProductDto> page = repository.findByNameContainingIgnoreCase(name, pageable)
+                                .map(product -> mapper.toDto(product));
+                return new PageResponseDto<ProductDto>(page.getContent(),
+                                page.getNumber(),
+                                page.getSize(),
+                                page.getTotalElements(),
+                                page.getTotalPages(),
+                                page.isFirst(),
+                                page.isLast());
         }
 
         @Transactional
@@ -85,12 +101,11 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
 
         }
 
-         
         @Override
         public void delete(Long id) {
                 super.delete(id, () -> new ProductNotFoundException());
         }
- 
+
         @Override
         public void activate(Long id) {
                 super.activate(id, () -> new ProductNotFoundException());
