@@ -2,8 +2,7 @@ package com.billy.techstore.product.service;
 
 import java.time.LocalDateTime;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +16,7 @@ import com.billy.techstore.product.dto.ProductDto;
 import com.billy.techstore.product.entity.Product;
 import com.billy.techstore.product.exception.ProductNotFoundException;
 import com.billy.techstore.product.repository.ProductRepository;
-import com.billy.techstore.shared.dto.PageResponseDto;
+import com.billy.techstore.shared.exception.DuplicateEntityException;
 import com.billy.techstore.shared.mapper.ProductMapper;
 import com.billy.techstore.shared.service.CommonServiceImpl;
 
@@ -43,23 +42,17 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 return super.findById(id, () -> new ProductNotFoundException());
         }
 
-        @Transactional(readOnly = true)
-        @Override
-        public PageResponseDto<ProductDto> findByNameContainingIgnoreCase(String name, Pageable pageable) {
-                Page<ProductDto> page = repository.findByNameContainingIgnoreCase(name, pageable)
-                                .map(product -> mapper.toDto(product));
-                return new PageResponseDto<ProductDto>(page.getContent(),
-                                page.getNumber(),
-                                page.getSize(),
-                                page.getTotalElements(),
-                                page.getTotalPages(),
-                                page.isFirst(),
-                                page.isLast());
-        }
+       
 
         @Transactional
         @Override
         public ProductDto save(ProductDto dto) {
+                Boolean exists = repository.existsByName(dto.getName());
+
+                if (exists) {
+                        throw new DuplicateEntityException("Producto", dto.getName());
+                }
+
                 // buscamos la category y la asignamos
                 Category category = categoryRepository.findById(dto.getCategory().getId())
                                 .orElseThrow(() -> new CategoryNotFoundException());
@@ -78,6 +71,12 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
         @Transactional
         @Override
         public ProductDto update(ProductDto dto, Long id) {
+                Boolean exists = repository.existsByNameAndIdNot(dto.getName(), dto.getId());
+
+                if (exists) {
+                        throw new DuplicateEntityException("Producto", dto.getName());
+                }
+
                 Product productDb = repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
 
                 productDb.setName(dto.getName());
