@@ -20,7 +20,7 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
     protected final R repository;
     protected final M mapper;
 
-    @Transactional(readOnly=true)
+    @Transactional(readOnly = true)
     @Override
     public PageResponseDto<D> findAll(Pageable pageable) {
         Page<D> page = repository.findAll(pageable)
@@ -35,7 +35,7 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                 page.isLast());
     }
 
-    @Transactional(readOnly=true)
+    @Transactional(readOnly = true)
     @Override
     public PageResponseDto<D> findAllActive(Pageable pageable) {
         Page<D> page = repository.findByActiveTrue(pageable)
@@ -50,7 +50,21 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                 page.isLast());
     }
 
-    @Transactional(readOnly=true)
+    @Transactional(readOnly = true)
+    @Override
+    public PageResponseDto<D> findByNameContainingIgnoreCase(String name, Pageable pageable) {
+        Page<D> page = repository.findByNameContainingIgnoreCase(name, pageable)
+                .map(entity -> mapper.toDto(entity));
+        return new PageResponseDto<D>(page.getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isFirst(),
+                page.isLast());
+    }
+
+    @Transactional(readOnly = true)
     protected D findById(Long id, Supplier<RuntimeException> exceptionSupplier) {
         return repository.findById(id)
                 .map(entity -> mapper.toDto(entity))

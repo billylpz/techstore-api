@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.billy.techstore.shared.interfaces.CommonService;
 
@@ -34,6 +35,12 @@ public abstract class BaseController<E, S extends CommonService<E>> {
     @GetMapping("/active")
     public ResponseEntity<?> getPageActive(@PageableDefault(page = 0, size = 10) Pageable pageable) {
         return ResponseEntity.ok(service.findAllActive(pageable));
+    }
+
+    @GetMapping("/by-term")
+    public ResponseEntity<?> getPageAllByName(@PageableDefault(page = 0, size = 10) Pageable pageable,
+            @RequestParam String term) {
+        return ResponseEntity.ok(service.findByNameContainingIgnoreCase(term, pageable));
     }
 
     @GetMapping("/{id:[0-9]+}")
@@ -67,7 +74,7 @@ public abstract class BaseController<E, S extends CommonService<E>> {
     @PatchMapping("/{id}/activate")
     public ResponseEntity<?> activateProduct(@PathVariable Long id) {
         service.activate(id);
-        return ResponseEntity.ok(Collections.singletonMap("message","Recurso activado!"));
+        return ResponseEntity.ok(Collections.singletonMap("message", "Recurso activado!"));
     }
 
     // validation method

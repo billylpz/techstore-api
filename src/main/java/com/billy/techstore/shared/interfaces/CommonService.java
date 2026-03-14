@@ -9,6 +9,8 @@ public interface CommonService<E> {
 
     PageResponseDto<E> findAllActive(Pageable pageable);
 
+    PageResponseDto<E> findByNameContainingIgnoreCase(String name, Pageable pageable);
+
     E findById(Long id);
 
     E save(E dto);
