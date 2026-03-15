@@ -24,11 +24,13 @@ public class BrandServiceImpl extends CommonServiceImpl<BrandDto, Brand, BrandRe
 
     @Override
     public BrandDto save(BrandDto dto) {
+        throwErrorIfEntityExistsByName("Marca", dto.getName(),null);
         return mapper.toDto(repository.save(mapper.toEntity(dto)));
     }
 
     @Override
     public BrandDto update(BrandDto dto, Long id) {
+        throwErrorIfEntityExistsByName("Marca", dto.getName(),id);
         Brand brandDb = repository.findById(id).orElseThrow(() -> new BrandNotFoundException());
         brandDb.setName(dto.getName());
         return mapper.toDto(repository.save(brandDb));

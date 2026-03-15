@@ -16,7 +16,6 @@ import com.billy.techstore.product.dto.ProductDto;
 import com.billy.techstore.product.entity.Product;
 import com.billy.techstore.product.exception.ProductNotFoundException;
 import com.billy.techstore.product.repository.ProductRepository;
-import com.billy.techstore.shared.exception.DuplicateEntityException;
 import com.billy.techstore.shared.mapper.ProductMapper;
 import com.billy.techstore.shared.service.CommonServiceImpl;
 
@@ -47,11 +46,7 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
         @Transactional
         @Override
         public ProductDto save(ProductDto dto) {
-                Boolean exists = repository.existsByName(dto.getName());
-
-                if (exists) {
-                        throw new DuplicateEntityException("Producto", dto.getName());
-                }
+                throwErrorIfEntityExistsByName("Producto", dto.getName(),null);
 
                 // buscamos la category y la asignamos
                 Category category = categoryRepository.findById(dto.getCategory().getId())
@@ -71,11 +66,7 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
         @Transactional
         @Override
         public ProductDto update(ProductDto dto, Long id) {
-                Boolean exists = repository.existsByNameAndIdNot(dto.getName(), dto.getId());
-
-                if (exists) {
-                        throw new DuplicateEntityException("Producto", dto.getName());
-                }
+                throwErrorIfEntityExistsByName("Producto", dto.getName(),id);
 
                 Product productDb = repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
 

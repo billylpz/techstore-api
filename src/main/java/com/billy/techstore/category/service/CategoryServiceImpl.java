@@ -26,12 +26,16 @@ public class CategoryServiceImpl extends CommonServiceImpl<CategoryDto, Category
     @Transactional
     @Override
     public CategoryDto save(CategoryDto dto) {
+        throwErrorIfEntityExistsByName("Categoria", dto.getName(),null);
+        
         return mapper.toDto(repository.save(mapper.toEntity(dto)));
     }
 
     @Transactional
     @Override
     public CategoryDto update(CategoryDto dto, Long id) {
+        throwErrorIfEntityExistsByName("Categoria", dto.getName(),id);
+
         Category categoryDb = repository.findById(id).orElseThrow(() -> new CategoryNotFoundException());
         categoryDb.setName(dto.getName());
         return mapper.toDto(repository.save(categoryDb));
