@@ -23,7 +23,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "products")
-public class Product extends BaseEntity{
+public class Product extends BaseEntity {
 
     @Column(nullable = false)
     private String description;
@@ -48,5 +48,10 @@ public class Product extends BaseEntity{
     public Product() {
         this.images = new ArrayList<>();
     }
-   
+
+    public void addImage(ProductImage image) {
+        this.images.add(image);
+        image.setProduct(this);
+    }
+
 }

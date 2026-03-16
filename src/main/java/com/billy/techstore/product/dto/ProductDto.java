@@ -1,6 +1,7 @@
 package com.billy.techstore.product.dto;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.billy.techstore.brand.dto.BrandDto;
@@ -37,4 +38,8 @@ public class ProductDto {
     private BrandDto brand;
 
     private List<ProductImageDto> images;
+
+    public ProductDto() {
+        this.images = new ArrayList<>();
+    }
 }

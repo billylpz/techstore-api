@@ -1,20 +1,51 @@
 package com.billy.techstore.product.controller;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.billy.techstore.product.dto.ProductDto;
 import com.billy.techstore.product.service.ProductService;
 import com.billy.techstore.shared.controller.BaseController;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/products")
-public class ProductController extends BaseController<ProductDto, ProductService>{
+public class ProductController extends BaseController<ProductDto, ProductService> {
 
     public ProductController(ProductService service) {
         super(service);
     }
 
+    @PostMapping("/with-images")
+    public ResponseEntity<?> postWithImages(@ModelAttribute @Valid ProductDto dto, BindingResult rs,
+            @RequestParam(required = false) List<MultipartFile> files) {
+        if (rs.hasErrors()) {
+            return validate(rs);
+        }
 
-    
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.saveWithImages(dto,files));
+    }
+
+     @PutMapping("/with-images/{id}")
+    public ResponseEntity<?> putWithImages(@ModelAttribute @Valid ProductDto dto, BindingResult rs,
+            @RequestParam(required = false) List<MultipartFile> files, @PathVariable Long id) {
+        if (rs.hasErrors()) {
+            return validate(rs);
+        }
+
+        return ResponseEntity.status(HttpStatus.OK).body(service.updateWithImages(dto,files,id));
+    }
+
 }
