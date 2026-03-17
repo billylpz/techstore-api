@@ -52,43 +52,55 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
         @Transactional
         @Override
         public ProductDto save(ProductDto dto) {
-                throwErrorIfEntityExistsByName("Producto", dto.getName(), null);
-
-                // buscamos la category y la asignamos
-                Category category = categoryRepository.findById(dto.getCategory().getId())
-                                .orElseThrow(() -> new CategoryNotFoundException());
-
-                // buscamos la brand y la asignamos
-                Brand brand = brandRepository.findById(dto.getBrand().getId())
-                                .orElseThrow(() -> new BrandNotFoundException());
-
-                Product product = mapper.toEntity(dto);
-                product.setCategory(category);
-                product.setBrand(brand);
-
-                return mapper.toDto(repository.save(product));
+                return mapper.toDto(productBuilderToSave(dto, null));
         }
-
-        
 
         @Transactional
         @Override
         public ProductDto saveWithImages(ProductDto dto, List<MultipartFile> files) {
+                return mapper.toDto(productBuilderToSave(dto, files));
+        }
 
-                throwErrorIfEntityExistsByName("Producto", dto.getName(), null);
+        @Transactional
+        @Override
+        public ProductDto update(ProductDto dto, Long id) {
+                return mapper.toDto(productBuilderToUpdate(dto, id, null));
+        }
 
-                Category category = categoryRepository.findById(dto.getCategory().getId())
+        @Transactional
+        @Override
+        public ProductDto updateWithImages(ProductDto dto, List<MultipartFile> files, Long id) {
+                return mapper.toDto(productBuilderToUpdate(dto, id, files));
+        }
+
+        @Override
+        public void delete(Long id) {
+                super.delete(id, () -> new ProductNotFoundException());
+        }
+
+        @Override
+        public void activate(Long id) {
+                super.activate(id, () -> new ProductNotFoundException());
+        }
+
+        // ---------------Helpers
+        Category resolveCategory(Long idCategory) {
+                return categoryRepository.findById(idCategory)
                                 .orElseThrow(() -> new CategoryNotFoundException());
+        }
 
-                Brand brand = brandRepository.findById(dto.getBrand().getId())
+        Brand resolveBrand(Long idCategory) {
+                return brandRepository.findById(idCategory)
                                 .orElseThrow(() -> new BrandNotFoundException());
+        }
 
-                Product product = mapper.toEntity(dto);
-                product.setCategory(category);
-                product.setBrand(brand);
-
+        // Recibe un Producto y le asigna las fotos, si no hay fotos no se ejecuta este
+        // codigo.
+        void uploadPhotos(Product product, List<MultipartFile> files) {
                 if (files != null && !files.isEmpty()) {
-                        product = repository.save(product);
+                        if (product.getId() == null) {
+                                product = repository.save(product);
+                        }
 
                         for (MultipartFile file : files) {
                                 try {
@@ -100,95 +112,40 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                                         img.setPublicId(uploadResult.get("public_id").toString());
 
                                         product.addImage(img);
-
                                 } catch (IOException e) {
-                                        e.printStackTrace();
+                                        throw new RuntimeException("Error subiendo imagen", e);
                                 }
                         }
                 }
+        };
 
-                return mapper.toDto(repository.save(product));
+        //Recibe un producto nuevo, asigna sus propiedades y lo devuelve persistido.
+        private Product productBuilderToSave(ProductDto dto, List<MultipartFile> files) {
+                throwErrorIfEntityExistsByName("Producto", dto.getName(), null);
+
+                Product product = mapper.toEntity(dto);
+                product.setCategory(resolveCategory(dto.getCategory().getId()));
+                product.setBrand(resolveBrand(dto.getBrand().getId()));
+                uploadPhotos(product, files);
+
+                return repository.save(product);
         }
 
-        @Transactional
-        @Override
-        public ProductDto update(ProductDto dto, Long id) {
+        //Recibe un producto existente, actualiza sus propiedades y lo devuelve.
+        private Product productBuilderToUpdate(ProductDto dto, Long id, List<MultipartFile> files) {
                 throwErrorIfEntityExistsByName("Producto", dto.getName(), id);
 
                 Product productDb = repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
-
                 productDb.setName(dto.getName());
                 productDb.setDescription(dto.getDescription());
                 productDb.setPrice(dto.getPrice());
                 productDb.setStock(dto.getStock());
                 productDb.setUpdatedAt(LocalDateTime.now());
+                productDb.setCategory(resolveCategory(dto.getCategory().getId()));
+                productDb.setBrand(resolveBrand(dto.getBrand().getId()));
+                uploadPhotos(productDb, files);
 
-                // buscamos la category y la asignamos
-                Category category = categoryRepository.findById(dto.getCategory().getId())
-                                .orElseThrow(() -> new CategoryNotFoundException());
-                productDb.setCategory(category);
-
-                // buscamos la brand y la asignamos
-                Brand brand = brandRepository.findById(dto.getBrand().getId())
-                                .orElseThrow(() -> new BrandNotFoundException());
-                productDb.setBrand(brand);
-
-                return mapper.toDto(repository.save(productDb));
-
-        }
-
-        @Transactional
-        @Override
-        public ProductDto updateWithImages(ProductDto dto, List<MultipartFile> files, Long id) {
-
-                throwErrorIfEntityExistsByName("Producto", dto.getName(), id);
-
-                Product productDb = repository.findById(id).orElseThrow(() -> new ProductNotFoundException());
-
-                productDb.setName(dto.getName());
-                productDb.setDescription(dto.getDescription());
-                productDb.setPrice(dto.getPrice());
-                productDb.setStock(dto.getStock());
-                productDb.setUpdatedAt(LocalDateTime.now());
-
-                Category category = categoryRepository.findById(dto.getCategory().getId())
-                                .orElseThrow(() -> new CategoryNotFoundException());
-
-                Brand brand = brandRepository.findById(dto.getBrand().getId())
-                                .orElseThrow(() -> new BrandNotFoundException());
-
-                productDb.setCategory(category);
-                productDb.setBrand(brand);
-
-                if (files != null && !files.isEmpty()) {
-                        for (MultipartFile file : files) {
-                                try {
-                                        Map<String, Object> uploadResult = cloudinaryService.uploadFile(file,
-                                                        "prod_" + productDb.getId());
-
-                                        ProductImage img = new ProductImage();
-                                        img.setImageUrl(uploadResult.get("secure_url").toString());
-                                        img.setPublicId(uploadResult.get("public_id").toString());
-
-                                        productDb.addImage(img);
-
-                                } catch (IOException e) {
-                                        e.printStackTrace();
-                                }
-                        }
-                }
-
-                return mapper.toDto(repository.save(productDb));
-        }
-
-        @Override
-        public void delete(Long id) {
-                super.delete(id, () -> new ProductNotFoundException());
-        }
-
-        @Override
-        public void activate(Long id) {
-                super.activate(id, () -> new ProductNotFoundException());
+                return repository.save(productDb);
         }
 
 }
