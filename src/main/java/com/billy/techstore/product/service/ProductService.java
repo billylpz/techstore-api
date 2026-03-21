@@ -12,5 +12,6 @@ import com.billy.techstore.shared.interfaces.CommonService;
 public interface ProductService extends CommonService<ProductDto>{
     ProductDto saveWithImages(ProductDto dto, List<MultipartFile>  files);
     ProductDto updateWithImages(ProductDto dto, List<MultipartFile>  files, Long id);
+    void deleteProductImage(String publicId);
     
 }

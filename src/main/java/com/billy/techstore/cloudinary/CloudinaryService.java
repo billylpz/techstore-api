@@ -24,7 +24,8 @@ public class CloudinaryService {
                     "use_filename", true));
         return uploadResult;
     }
-    public void destroyPreviousImage( String publicId) throws IOException{
+
+    public void deleteImage(String publicId) throws IOException{
         cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
     }
 }

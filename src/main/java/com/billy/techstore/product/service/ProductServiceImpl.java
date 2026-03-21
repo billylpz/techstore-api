@@ -19,7 +19,9 @@ import com.billy.techstore.cloudinary.CloudinaryService;
 import com.billy.techstore.product.dto.ProductDto;
 import com.billy.techstore.product.entity.Product;
 import com.billy.techstore.product.entity.ProductImage;
+import com.billy.techstore.product.exception.ProductImageNotFoundException;
 import com.billy.techstore.product.exception.ProductNotFoundException;
+import com.billy.techstore.product.repository.ProductImageRepository;
 import com.billy.techstore.product.repository.ProductRepository;
 import com.billy.techstore.shared.mapper.ProductMapper;
 import com.billy.techstore.shared.service.CommonServiceImpl;
@@ -30,17 +32,20 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
         private final CategoryRepository categoryRepository;
         private final BrandRepository brandRepository;
         private final CloudinaryService cloudinaryService;
+        private final ProductImageRepository productImageRepository;
 
         public ProductServiceImpl(ProductRepository repository,
                         ProductMapper mapper,
                         CategoryRepository categoryRepository,
                         BrandRepository brandRepository,
-                        CloudinaryService cloudinaryService) {
+                        CloudinaryService cloudinaryService,
+                        ProductImageRepository productImageRepository) {
 
                 super(repository, mapper);
                 this.categoryRepository = categoryRepository;
                 this.brandRepository = brandRepository;
                 this.cloudinaryService = cloudinaryService;
+                this.productImageRepository = productImageRepository;
 
         }
 
@@ -119,7 +124,7 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 }
         };
 
-        //Recibe un producto nuevo, asigna sus propiedades y lo devuelve persistido.
+        // Recibe un producto nuevo, asigna sus propiedades y lo devuelve persistido.
         private Product productBuilderToSave(ProductDto dto, List<MultipartFile> files) {
                 throwErrorIfEntityExistsByName("Producto", dto.getName(), null);
 
@@ -131,7 +136,7 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 return repository.save(product);
         }
 
-        //Recibe un producto existente, actualiza sus propiedades y lo devuelve.
+        // Recibe un producto existente, actualiza sus propiedades y lo devuelve.
         private Product productBuilderToUpdate(ProductDto dto, Long id, List<MultipartFile> files) {
                 throwErrorIfEntityExistsByName("Producto", dto.getName(), id);
 
@@ -146,6 +151,21 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 uploadPhotos(productDb, files);
 
                 return repository.save(productDb);
+        }
+
+        @Transactional
+        @Override
+        public void deleteProductImage(String publicId) {
+                if (productImageRepository.existsByPublicId(publicId)) {
+                        try {
+                                cloudinaryService.deleteImage(publicId);
+                                productImageRepository.deleteByPublicId(publicId);
+                        } catch (IOException e) {
+                                throw new RuntimeException("Error al eliminar imagen", e);
+                        }
+                } else {
+                        throw new ProductImageNotFoundException();
+                }
         }
 
 }

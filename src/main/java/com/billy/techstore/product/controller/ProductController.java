@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,17 +36,23 @@ public class ProductController extends BaseController<ProductDto, ProductService
             return validate(rs);
         }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.saveWithImages(dto,files));
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.saveWithImages(dto, files));
     }
 
-     @PutMapping("/with-images/{id}")
+    @PutMapping("/with-images/{id}")
     public ResponseEntity<?> putWithImages(@ModelAttribute @Valid ProductDto dto, BindingResult rs,
             @RequestParam(required = false) List<MultipartFile> files, @PathVariable Long id) {
         if (rs.hasErrors()) {
             return validate(rs);
         }
 
-        return ResponseEntity.status(HttpStatus.OK).body(service.updateWithImages(dto,files,id));
+        return ResponseEntity.status(HttpStatus.OK).body(service.updateWithImages(dto, files, id));
+    }
+
+    @DeleteMapping("/product-image")
+    public ResponseEntity<?> deleteProductImage(@RequestParam String publicId) {
+        service.deleteProductImage(publicId);
+        return ResponseEntity.noContent().build();
     }
 
 }
