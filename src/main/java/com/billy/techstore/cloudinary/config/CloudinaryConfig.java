@@ -1,4 +1,4 @@
-package com.billy.techstore.config;
+package com.billy.techstore.cloudinary.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

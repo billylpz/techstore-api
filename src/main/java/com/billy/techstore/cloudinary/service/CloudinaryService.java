@@ -1,4 +1,4 @@
-package com.billy.techstore.cloudinary;
+package com.billy.techstore.cloudinary.service;
 
 import java.io.IOException;
 import java.util.Map;

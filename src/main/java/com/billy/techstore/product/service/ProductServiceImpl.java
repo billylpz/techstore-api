@@ -15,7 +15,7 @@ import com.billy.techstore.brand.repository.BrandRepository;
 import com.billy.techstore.category.entity.Category;
 import com.billy.techstore.category.exception.CategoryNotFoundException;
 import com.billy.techstore.category.repository.CategoryRepository;
-import com.billy.techstore.cloudinary.CloudinaryService;
+import com.billy.techstore.cloudinary.service.CloudinaryService;
 import com.billy.techstore.product.dto.ProductDto;
 import com.billy.techstore.product.entity.Product;
 import com.billy.techstore.product.entity.ProductImage;
