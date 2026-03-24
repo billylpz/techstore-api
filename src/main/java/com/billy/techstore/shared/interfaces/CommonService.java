@@ -4,18 +4,18 @@ import org.springframework.data.domain.Pageable;
 
 import com.billy.techstore.shared.dto.PageResponseDto;
 
-public interface CommonService<E> {
-    PageResponseDto<E> findAll(Pageable pageable);
+public interface CommonService<D> {
+    PageResponseDto<D> findAll(Pageable pageable);
 
-    PageResponseDto<E> findAllActive(Pageable pageable);
+    PageResponseDto<D> findAllActive(Pageable pageable);
 
-    PageResponseDto<E> findByNameContainingIgnoreCase(String name, Pageable pageable);
+    PageResponseDto<D> findByNameContainingIgnoreCase(String name, Pageable pageable);
 
-    E findById(Long id);
+    D findById(Long id);
 
-    E save(E dto);
+    D save(D dto);
 
-    E update(E dto, Long id);
+    D update(D dto, Long id);
 
     void delete(Long id);
 
