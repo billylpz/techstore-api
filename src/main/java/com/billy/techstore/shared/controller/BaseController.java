@@ -24,7 +24,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
-public abstract class BaseController<E, S extends CommonService<E>> {
+public abstract class BaseController<D, S extends CommonService<D>> {
     protected final S service;
 
     @GetMapping
@@ -50,7 +50,7 @@ public abstract class BaseController<E, S extends CommonService<E>> {
     }
 
     @PostMapping
-    public ResponseEntity<?> post(@RequestBody @Valid E dto, BindingResult rs) {
+    public ResponseEntity<?> post(@RequestBody @Valid D dto, BindingResult rs) {
         if (rs.hasErrors()) {
             return validate(rs);
         }
@@ -58,7 +58,7 @@ public abstract class BaseController<E, S extends CommonService<E>> {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> put(@RequestBody @Valid E dto, BindingResult rs, @PathVariable Long id) {
+    public ResponseEntity<?> put(@RequestBody @Valid D dto, BindingResult rs, @PathVariable Long id) {
         if (rs.hasErrors()) {
             return validate(rs);
         }
