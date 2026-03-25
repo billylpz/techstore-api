@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,11 +50,6 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
 
         }
 
-        @Override
-        public ProductDto findById(Long id) {
-                return super.findById(id, () -> new ProductNotFoundException());
-        }
-
         @Transactional
         @Override
         public ProductDto save(ProductDto dto) {
@@ -78,15 +74,6 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 return mapper.toDto(productBuilderToUpdate(dto, id, files));
         }
 
-        @Override
-        public void delete(Long id) {
-                super.delete(id, () -> new ProductNotFoundException());
-        }
-
-        @Override
-        public void activate(Long id) {
-                super.activate(id, () -> new ProductNotFoundException());
-        }
 
         // ---------------Helpers
         Category resolveCategory(Long idCategory) {
@@ -166,6 +153,11 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 } else {
                         throw new ProductImageNotFoundException();
                 }
+        }
+
+        @Override
+        protected Supplier<RuntimeException> entityNotFoundSupplier() {
+                return () -> new ProductNotFoundException();
         }
 
 }

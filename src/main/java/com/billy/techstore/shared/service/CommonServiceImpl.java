@@ -1,18 +1,15 @@
 package com.billy.techstore.shared.service;
 
 import java.util.function.Supplier;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.billy.techstore.shared.dto.PageResponseDto;
 import com.billy.techstore.shared.entity.BaseEntity;
 import com.billy.techstore.shared.exception.DuplicateEntityException;
 import com.billy.techstore.shared.interfaces.CommonService;
 import com.billy.techstore.shared.mapper.BaseMapper;
 import com.billy.techstore.shared.repository.BaseRepository;
-
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -65,38 +62,44 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                                 page.isLast());
         }
 
+        @Override
         @Transactional(readOnly = true)
-        protected D findById(Long id, Supplier<RuntimeException> exceptionSupplier) {
+        public D findById(Long id) {
                 return repository.findById(id)
                                 .map(entity -> mapper.toDto(entity))
-                                .orElseThrow(exceptionSupplier);
+                                .orElseThrow(entityNotFoundSupplier());
         }
 
+        
+        @Override
         @Transactional
-        protected void delete(Long id, Supplier<RuntimeException> exceptionSupplier) {
-                E entity = repository.findById(id).orElseThrow(exceptionSupplier);
+        public void delete(Long id) {
+                E entity = repository.findById(id).orElseThrow(entityNotFoundSupplier());
                 entity.setActive(false);
                 this.repository.save(entity);
         }
 
-        @Transactional
-        protected void activate(Long id, Supplier<RuntimeException> exceptionSupplier) {
-                E entity = repository.findById(id).orElseThrow(exceptionSupplier);
+        @Override
+         @Transactional
+        public void activate(Long id) {
+                 E entity = repository.findById(id).orElseThrow(entityNotFoundSupplier());
                 entity.setActive(true);
                 repository.save(entity);
         }
 
-        //
+        // --------------------------------HELPERS
         protected void throwErrorIfEntityExistsByName(String entityName, String dtoName, Long entityId) {
                 Boolean exists = false;
 
-                //This is for updates:
-                //In case you only want to change other properties but keep the same name.
-                //If another entity with the same name but with another id exists, returns true.
+                // This is for updates:
+                // In case you only want to change other properties but keep the same name.
+                // If another entity with the same name but with another id exists, returns
+                // true.
                 if (entityId != null) {
                         exists = repository.existsByNameAndIdNot(dtoName, entityId);
 
-                }else{ //This is for persistence, you dont need to pass the id here because a new entity doesn't have an id.
+                } else { // This is for persistence, you dont need to pass the id here because a new
+                         // entity doesn't have an id.
                         exists = repository.existsByName(dtoName);
                 }
 
@@ -104,5 +107,7 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                         throw new DuplicateEntityException(entityName, dtoName);
                 }
         }
+
+        protected abstract Supplier<RuntimeException> entityNotFoundSupplier();
 
 }
