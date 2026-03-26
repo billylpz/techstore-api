@@ -74,6 +74,20 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 return mapper.toDto(productBuilderToUpdate(dto, id, files));
         }
 
+        @Transactional
+        @Override
+        public void deleteProductImage(String publicId) {
+                if (productImageRepository.existsByPublicId(publicId)) {
+                        try {
+                                cloudinaryService.deleteImage(publicId);
+                                productImageRepository.deleteByPublicId(publicId);
+                        } catch (IOException e) {
+                                throw new RuntimeException("Error al eliminar imagen", e);
+                        }
+                } else {
+                        throw new ProductImageNotFoundException();
+                }
+        }
 
         // ---------------Helpers
         Category resolveCategory(Long idCategory) {
@@ -86,30 +100,10 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                                 .orElseThrow(() -> new BrandNotFoundException());
         }
 
-        // Recibe un Producto y le asigna las fotos, si no hay fotos no se ejecuta este
-        // codigo.
-        void uploadPhotos(Product product, List<MultipartFile> files) {
-                if (files != null && !files.isEmpty()) {
-                        if (product.getId() == null) {
-                                product = repository.save(product);
-                        }
-
-                        for (MultipartFile file : files) {
-                                try {
-                                        Map<String, Object> uploadResult = cloudinaryService.uploadFile(file,
-                                                        "prod_" + product.getId());
-
-                                        ProductImage img = new ProductImage();
-                                        img.setImageUrl(uploadResult.get("secure_url").toString());
-                                        img.setPublicId(uploadResult.get("public_id").toString());
-
-                                        product.addImage(img);
-                                } catch (IOException e) {
-                                        throw new RuntimeException("Error subiendo imagen", e);
-                                }
-                        }
-                }
-        };
+        @Override
+        protected Supplier<RuntimeException> entityNotFoundSupplier() {
+                return () -> new ProductNotFoundException();
+        }
 
         // Recibe un producto nuevo, asigna sus propiedades y lo devuelve persistido.
         private Product productBuilderToSave(ProductDto dto, List<MultipartFile> files) {
@@ -140,24 +134,29 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 return repository.save(productDb);
         }
 
-        @Transactional
-        @Override
-        public void deleteProductImage(String publicId) {
-                if (productImageRepository.existsByPublicId(publicId)) {
-                        try {
-                                cloudinaryService.deleteImage(publicId);
-                                productImageRepository.deleteByPublicId(publicId);
-                        } catch (IOException e) {
-                                throw new RuntimeException("Error al eliminar imagen", e);
+        // Recibe un Producto y le asigna las fotos, si no hay fotos no se ejecuta este
+        // codigo.
+        void uploadPhotos(Product product, List<MultipartFile> files) {
+                if (files != null && !files.isEmpty()) {
+                        if (product.getId() == null) {
+                                product = repository.save(product);
                         }
-                } else {
-                        throw new ProductImageNotFoundException();
-                }
-        }
 
-        @Override
-        protected Supplier<RuntimeException> entityNotFoundSupplier() {
-                return () -> new ProductNotFoundException();
-        }
+                        for (MultipartFile file : files) {
+                                try {
+                                        Map<String, Object> uploadResult = cloudinaryService.uploadProductFiles(file,
+                                                        "prod_" + product.getId());
+
+                                        ProductImage img = new ProductImage();
+                                        img.setImageUrl(uploadResult.get("secure_url").toString());
+                                        img.setPublicId(uploadResult.get("public_id").toString());
+
+                                        product.addImage(img);
+                                } catch (IOException e) {
+                                        throw new RuntimeException("Error subiendo imagen", e);
+                                }
+                        }
+                }
+        };
 
 }

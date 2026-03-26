@@ -6,6 +6,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,9 +34,8 @@ public class UserController extends BaseController<UserDto, UserService> {
     @Override
     @PutMapping("/{id:[0-9]+}")
     @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
-    public ResponseEntity<?> put(@Valid UserDto dto, BindingResult rs, Long id) {
+    public ResponseEntity<?> put(@RequestBody @Valid UserDto dto, BindingResult rs, @PathVariable Long id) {
         return super.put(dto, rs, id);
     }
 
-    
 }

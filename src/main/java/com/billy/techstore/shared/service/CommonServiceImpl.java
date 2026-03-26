@@ -104,7 +104,7 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                 }
 
                 if (exists) {
-                        throw new DuplicateEntityException(entityName, dtoName);
+                        throw new DuplicateEntityException(entityName, "nombre", dtoName);
                 }
         }
 

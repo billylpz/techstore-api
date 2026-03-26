@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,6 +51,7 @@ public abstract class BaseController<D, S extends CommonService<D>> {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> post(@RequestBody @Valid D dto, BindingResult rs) {
         if (rs.hasErrors()) {
             return validate(rs);
@@ -58,6 +60,7 @@ public abstract class BaseController<D, S extends CommonService<D>> {
     }
 
     @PutMapping("/{id:[0-9]+}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> put(@RequestBody @Valid D dto, BindingResult rs, @PathVariable Long id) {
         if (rs.hasErrors()) {
             return validate(rs);
@@ -66,12 +69,14 @@ public abstract class BaseController<D, S extends CommonService<D>> {
     }
 
     @DeleteMapping("/{id:[0-9]+}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteById(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @PatchMapping("/{id:[0-9]+}/activate")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> activateProduct(@PathVariable Long id) {
         service.activate(id);
         return ResponseEntity.ok(Collections.singletonMap("message", "Recurso activado!"));

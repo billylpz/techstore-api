@@ -4,8 +4,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 public class DuplicateEntityException extends ResponseStatusException{
 
-    public DuplicateEntityException(String entityName, String fieldName) {
-        super(HttpStatus.BAD_REQUEST, String.format("%s con nombre '%s' ya existe!",entityName,fieldName));
+    public DuplicateEntityException(String entityName, String fieldName, String value) {
+        super(HttpStatus.BAD_REQUEST, String.format("%s con %s '%s' ya existe!",entityName,fieldName,value));
     }
 
 }

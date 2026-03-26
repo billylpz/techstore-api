@@ -32,7 +32,7 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
     @Transactional
     @Override
     public UserDto save(UserDto dto) {
-        checkUsernameAndEmailDuplicate(dto, null);
+        checkUsernameOrEmailDuplicate(dto.getUsername(), dto.getEmail(), null);
         User user = mapper.toEntity(dto);
 
         // Contraseña temporal (debe cambiarse luego)
@@ -41,16 +41,14 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
         Role adminRole = roleRepository.findByName("ROLE_ADMIN")
                 .orElseThrow(() -> new RuntimeException("Rol no encontrado"));
         user.addRole(adminRole);
-
         user.setActive(true);
 
         return mapper.toDto(repository.save(user));
-
     }
 
     @Override
     public UserDto update(UserDto dto, Long id) {
-        checkUsernameAndEmailDuplicate(dto, id);
+        checkUsernameOrEmailDuplicate(dto.getUsername(), dto.getEmail(), id);
 
         User userDb = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException());
@@ -65,9 +63,7 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
     @Transactional
     @Override
     public UserDto register(RegisterRequest request) {
-        if (repository.existsByEmail(request.getEmail())) {
-            throw new DuplicateEntityException("User", request.getEmail());
-        }
+        checkUsernameOrEmailDuplicate(request.getUsername(), request.getEmail(), null);
 
         User user = new User();
         user.setName(request.getName());
@@ -90,19 +86,18 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
         return () -> new UserNotFoundException();
     }
 
-    
-    private void checkUsernameAndEmailDuplicate(UserDto dto, Long id) {
+    private void checkUsernameOrEmailDuplicate(String username, String email, Long id) {
         if (id != null) {// for updates
-            if (repository.existsByUsernameAndIdNot(dto.getUsername(), id)) {
-                throw new DuplicateEntityException("User", dto.getUsername());
-            } else if (repository.existsByEmailAndIdNot(dto.getEmail(), id)) {
-                throw new DuplicateEntityException("User", dto.getEmail());
+            if (repository.existsByUsernameAndIdNot(username, id)) {
+                throw new DuplicateEntityException("User", "username", username);
+            } else if (repository.existsByEmailAndIdNot(email, id)) {
+                throw new DuplicateEntityException("User", "email", email);
             }
         } else {// for new entities
-            if (repository.existsByUsername(dto.getUsername())) {
-                throw new DuplicateEntityException("User", dto.getUsername());
-            } else if (repository.existsByEmail(dto.getEmail())) {
-                throw new DuplicateEntityException("User", dto.getEmail());
+            if (repository.existsByUsername(username)) {
+                throw new DuplicateEntityException("User", "username", username);
+            } else if (repository.existsByEmail(email)) {
+                throw new DuplicateEntityException("User", "email", email);
             }
         }
     }

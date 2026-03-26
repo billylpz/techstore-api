@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -30,6 +31,7 @@ public class ProductController extends BaseController<ProductDto, ProductService
     }
 
     @PostMapping("/with-images")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> postWithImages(@ModelAttribute @Valid ProductDto dto, BindingResult rs,
             @RequestParam(required = false) List<MultipartFile> files) {
         if (rs.hasErrors()) {
@@ -40,6 +42,7 @@ public class ProductController extends BaseController<ProductDto, ProductService
     }
 
     @PutMapping("/with-images/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> putWithImages(@ModelAttribute @Valid ProductDto dto, BindingResult rs,
             @RequestParam(required = false) List<MultipartFile> files, @PathVariable Long id) {
         if (rs.hasErrors()) {
@@ -50,6 +53,7 @@ public class ProductController extends BaseController<ProductDto, ProductService
     }
 
     @DeleteMapping("/product-image")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> deleteProductImage(@RequestParam String publicId) {
         service.deleteProductImage(publicId);
         return ResponseEntity.noContent().build();
