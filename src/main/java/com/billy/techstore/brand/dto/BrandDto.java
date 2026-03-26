@@ -1,15 +1,7 @@
 package com.billy.techstore.brand.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
+import com.billy.techstore.shared.dto.CommonDto;
 
+public class BrandDto extends CommonDto {
 
-@Data
-public class BrandDto {
-    private Long id;
-
-    @NotBlank
-    private String name;
-
-    private Boolean active;
 }

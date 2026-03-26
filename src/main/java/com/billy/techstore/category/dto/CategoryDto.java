@@ -1,21 +1,10 @@
 package com.billy.techstore.category.dto;
 
-import java.time.LocalDateTime;
+
+import com.billy.techstore.shared.dto.CommonDto;
 
 
-import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
-
-@Data
-public class CategoryDto {
-    private Long id;
-
-    @NotBlank
-    private String name;
-
-    private Boolean active;
-
-    private LocalDateTime createdAt;
+public class CategoryDto extends CommonDto{
 
 
 }
