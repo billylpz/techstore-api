@@ -57,7 +57,7 @@ public abstract class BaseController<D, S extends CommonService<D>> {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.save(dto));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{id:[0-9]+}")
     public ResponseEntity<?> put(@RequestBody @Valid D dto, BindingResult rs, @PathVariable Long id) {
         if (rs.hasErrors()) {
             return validate(rs);
@@ -65,13 +65,13 @@ public abstract class BaseController<D, S extends CommonService<D>> {
         return ResponseEntity.status(HttpStatus.OK).body(service.update(dto, id));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{id:[0-9]+}")
     public ResponseEntity<?> deleteById(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    @PatchMapping("/{id}/activate")
+    @PatchMapping("/{id:[0-9]+}/activate")
     public ResponseEntity<?> activateProduct(@PathVariable Long id) {
         service.activate(id);
         return ResponseEntity.ok(Collections.singletonMap("message", "Recurso activado!"));
@@ -83,4 +83,6 @@ public abstract class BaseController<D, S extends CommonService<D>> {
         rs.getFieldErrors().forEach(e -> errors.put(e.getField(), e.getDefaultMessage()));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
+
+    
 }
