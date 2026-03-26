@@ -1,0 +1,41 @@
+package com.billy.techstore.user.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.billy.techstore.shared.controller.BaseController;
+import com.billy.techstore.user.dto.UserDto;
+import com.billy.techstore.user.service.UserService;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController extends BaseController<UserDto, UserService> {
+
+    public UserController(UserService service) {
+        super(service);
+    }
+
+    @Override
+    @GetMapping("/{id:[0-9]+}")
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
+    public ResponseEntity<?> getById(@PathVariable Long id) {
+        return super.getById(id);
+    }
+
+    @Override
+    @PutMapping("/{id:[0-9]+}")
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
+    public ResponseEntity<?> put(@Valid UserDto dto, BindingResult rs, Long id) {
+        return super.put(dto, rs, id);
+    }
+
+    
+}
