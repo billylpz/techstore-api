@@ -17,7 +17,7 @@ public class CloudinaryService {
     private final Cloudinary cloudinary;
 
     // método para enviar los archivos a nuestra nube en Cloudinary
-    public Map<String, Object> uploadFile(MultipartFile file, String folderName) throws IOException {
+    public Map<String, Object> uploadProductFiles(MultipartFile file, String folderName) throws IOException {
         Map<String, Object> uploadResult = cloudinary.uploader().upload(file.getBytes(),
                 ObjectUtils.asMap("resource_type", "auto",
                     "folder", "tech-store/products/" + folderName,
