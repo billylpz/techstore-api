@@ -29,22 +29,26 @@ public abstract class BaseController<D, S extends CommonService<D>> {
     protected final S service;
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getPageAll(@PageableDefault(page = 0, size = 10) Pageable pageable) {
         return ResponseEntity.ok(service.findAll(pageable));
     }
 
     @GetMapping("/active")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<?> getPageActive(@PageableDefault(page = 0, size = 10) Pageable pageable) {
         return ResponseEntity.ok(service.findAllActive(pageable));
     }
 
-    @GetMapping("/by-term")
+    @GetMapping("/by-name")
+    @PreAuthorize("permitAll()")
     public ResponseEntity<?> getPageAllByName(@PageableDefault(page = 0, size = 10) Pageable pageable,
-            @RequestParam String term) {
-        return ResponseEntity.ok(service.findByNameContainingIgnoreCase(term, pageable));
+            @RequestParam String name) {
+        return ResponseEntity.ok(service.findByNameContainingIgnoreCase(name, pageable));
     }
 
     @GetMapping("/{id:[0-9]+}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.findById(id));
 
@@ -77,7 +81,7 @@ public abstract class BaseController<D, S extends CommonService<D>> {
 
     @PatchMapping("/{id:[0-9]+}/activate")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> activateProduct(@PathVariable Long id) {
+    public ResponseEntity<?> activate(@PathVariable Long id) {
         service.activate(id);
         return ResponseEntity.ok(Collections.singletonMap("message", "Recurso activado!"));
     }

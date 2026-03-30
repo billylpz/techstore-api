@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,6 +29,13 @@ public class ProductController extends BaseController<ProductDto, ProductService
 
     public ProductController(ProductService service) {
         super(service);
+    }
+
+    @Override
+    @GetMapping("/{id:[0-9]+}")
+    @PreAuthorize("permitAll()")
+    public ResponseEntity<?> getById(@PathVariable Long id) {
+        return super.getById(id);
     }
 
     @PostMapping("/with-images")
