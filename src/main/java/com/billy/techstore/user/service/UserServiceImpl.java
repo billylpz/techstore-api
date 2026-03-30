@@ -2,10 +2,13 @@ package com.billy.techstore.user.service;
 
 import java.util.function.Supplier;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.billy.techstore.security.dto.RegisterRequest;
+import com.billy.techstore.shared.dto.PageResponseDto;
 import com.billy.techstore.shared.exception.DuplicateEntityException;
 import com.billy.techstore.shared.mapper.UserMapper;
 import com.billy.techstore.shared.service.CommonServiceImpl;
@@ -29,6 +32,20 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public PageResponseDto<UserDto> findByNameOrLastname(String term, Pageable pageable) {
+        Page<UserDto> page = repository.findByNameOrLastname(term, pageable)
+                .map(user -> mapper.toDto(user));
+        return new PageResponseDto<UserDto>(page.getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isFirst(),
+                page.isLast());
+    }
+
     @Transactional
     @Override
     public UserDto save(UserDto dto) {
@@ -40,6 +57,10 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
 
         Role adminRole = roleRepository.findByName("ROLE_ADMIN")
                 .orElseThrow(() -> new RuntimeException("Rol no encontrado"));
+
+        Role userRole = roleRepository.findByName("ROLE_USER")
+                .orElseThrow(() -> new RuntimeException("Rol no encontrado"));
+        user.addRole(userRole);
         user.addRole(adminRole);
         user.setActive(true);
 
@@ -47,6 +68,7 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
     }
 
     @Override
+    @Transactional
     public UserDto update(UserDto dto, Long id) {
         checkUsernameOrEmailDuplicate(dto.getUsername(), dto.getEmail(), id);
 
