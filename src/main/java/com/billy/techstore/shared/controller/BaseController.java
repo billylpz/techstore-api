@@ -34,19 +34,14 @@ public abstract class BaseController<D, S extends CommonService<D>> {
         return ResponseEntity.ok(service.findAll(pageable));
     }
 
-    @GetMapping("/active")
+    @GetMapping("/by-filters")
     @PreAuthorize("permitAll()")
-    public ResponseEntity<?> getPageActive(@PageableDefault(page = 0, size = 10) Pageable pageable) {
-        return ResponseEntity.ok(service.findAllActive(pageable));
+    public ResponseEntity<?> getPageByFilters(@PageableDefault(page = 0, size = 10) Pageable pageable,
+        @RequestParam(required = false) String name, @RequestParam(required = false) String activeSelection) {
+        return ResponseEntity.ok(service.findByFilters(name,activeSelection,pageable));
     }
 
-    @GetMapping("/by-name")
-    @PreAuthorize("permitAll()")
-    public ResponseEntity<?> getPageAllByName(@PageableDefault(page = 0, size = 10) Pageable pageable,
-            @RequestParam String name) {
-        return ResponseEntity.ok(service.findByNameContainingIgnoreCase(name, pageable));
-    }
-
+    
     @GetMapping("/{id:[0-9]+}")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<?> getById(@PathVariable Long id) {

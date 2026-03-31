@@ -28,21 +28,6 @@ public class UserController extends BaseController<UserDto, UserService> {
     }
 
     @Override
-    @GetMapping("/active")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> getPageActive(@PageableDefault(page = 0, size = 10) Pageable pageable) {
-        return super.getPageActive(pageable);
-    }
-
-    @Override
-    @GetMapping("/by-name")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> getPageAllByName(@PageableDefault(page = 0, size = 10) Pageable pageable,
-            @RequestParam String name) {
-        return ResponseEntity.ok(service.findByNameContainingIgnoreCase(name, pageable));
-    }
-
-    @Override
     @GetMapping("/{id:[0-9]+}")
     @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
     public ResponseEntity<?> getById(@PathVariable Long id) {

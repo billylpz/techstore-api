@@ -33,25 +33,24 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                                 page.isLast());
         }
 
-        @Transactional(readOnly = true)
-        @Override
-        public PageResponseDto<D> findAllActive(Pageable pageable) {
-                Page<D> page = repository.findByActiveTrue(pageable)
-                                .map(entity -> mapper.toDto(entity));
-
-                return new PageResponseDto<>(page.getContent(),
-                                page.getNumber(),
-                                page.getSize(),
-                                page.getTotalElements(),
-                                page.getTotalPages(),
-                                page.isFirst(),
-                                page.isLast());
-        }
 
         @Transactional(readOnly = true)
         @Override
-        public PageResponseDto<D> findByNameContainingIgnoreCase(String name, Pageable pageable) {
-                Page<D> page = repository.findByNameContainingIgnoreCase(name, pageable)
+        public PageResponseDto<D> findByFilters(String name, String activeSelection, Pageable pageable) {
+                Boolean active = null;
+
+                if (activeSelection != null) {
+                        if (activeSelection.isBlank() || activeSelection.equals("1"))//active/inactive
+                                active = null;
+                        if (activeSelection.equals("2"))//only active
+                                active = true;
+                        if (activeSelection.equals("3"))//only inactive
+                                active = false;
+                }
+
+                name = (name != null && !name.isBlank() ? name : null);
+
+                Page<D> page = repository.findByFilters(name, active, pageable)
                                 .map(entity -> mapper.toDto(entity));
                 return new PageResponseDto<D>(page.getContent(),
                                 page.getNumber(),
@@ -70,7 +69,6 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                                 .orElseThrow(entityNotFoundSupplier());
         }
 
-        
         @Override
         @Transactional
         public void delete(Long id) {
@@ -80,9 +78,9 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
         }
 
         @Override
-         @Transactional
+        @Transactional
         public void activate(Long id) {
-                 E entity = repository.findById(id).orElseThrow(entityNotFoundSupplier());
+                E entity = repository.findById(id).orElseThrow(entityNotFoundSupplier());
                 entity.setActive(true);
                 repository.save(entity);
         }
