@@ -2,6 +2,8 @@ package com.billy.techstore.product.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,6 +31,16 @@ public class ProductController extends BaseController<ProductDto, ProductService
 
     public ProductController(ProductService service) {
         super(service);
+    }
+
+    @GetMapping("/by-filter-active")
+    @PreAuthorize("permitAll()")
+    public ResponseEntity<?> getPageAllByFilterOnlyActive(@PageableDefault(page = 0, size = 10) Pageable pageable,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String categoryId,
+            @RequestParam(required = false) String brandId) {
+              
+        return ResponseEntity.ok(service.findAllByFilterOnlyActive(name, categoryId, brandId, pageable));
     }
 
     @Override

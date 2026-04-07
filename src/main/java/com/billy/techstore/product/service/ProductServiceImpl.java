@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,6 +26,7 @@ import com.billy.techstore.product.exception.ProductImageNotFoundException;
 import com.billy.techstore.product.exception.ProductNotFoundException;
 import com.billy.techstore.product.repository.ProductImageRepository;
 import com.billy.techstore.product.repository.ProductRepository;
+import com.billy.techstore.shared.dto.PageResponseDto;
 import com.billy.techstore.shared.mapper.ProductMapper;
 import com.billy.techstore.shared.service.CommonServiceImpl;
 
@@ -49,6 +52,28 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                 this.productImageRepository = productImageRepository;
 
         }
+
+        @Transactional(readOnly = true)
+        @Override
+        public PageResponseDto<ProductDto> findAllByFilterOnlyActive(String name, String categoryId, String brandId,
+                        Pageable pageable) {
+                name = (name != null && name.trim().isBlank()) ? null : name;
+
+                Long categoryIdParsed = parseStringToLong(categoryId);
+                Long brandIdParsed = parseStringToLong(brandId);
+
+                Page<ProductDto> page = repository
+                                .findAllByFilterOnlyActive(name, categoryIdParsed, brandIdParsed, pageable)
+                                .map(entity -> mapper.toDto(entity));
+
+                return new PageResponseDto<ProductDto>(page.getContent(),
+                                page.getNumber(),
+                                page.getSize(),
+                                page.getTotalElements(),
+                                page.getTotalPages(),
+                                page.isFirst(),
+                                page.isLast());
+        };
 
         @Transactional
         @Override
@@ -157,6 +182,16 @@ public class ProductServiceImpl extends CommonServiceImpl<ProductDto, Product, P
                                 }
                         }
                 }
-        };
+        }
+
+        // Util para la ruta cuando se inserte un param no numérico
+        // '/by-filter-active?categoryId=1aaa'
+        private Long parseStringToLong(String number) {
+                try {
+                        return Long.parseLong(number);
+                } catch (Exception e) {
+                        return null;
+                }
+        }
 
 }
