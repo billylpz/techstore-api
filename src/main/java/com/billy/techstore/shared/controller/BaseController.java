@@ -35,13 +35,12 @@ public abstract class BaseController<D, S extends CommonService<D>> {
     }
 
     @GetMapping("/by-filters")
-    @PreAuthorize("permitAll()")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getPageByFilters(@PageableDefault(page = 0, size = 10) Pageable pageable,
-        @RequestParam(required = false) String name, @RequestParam(required = false) String activeSelection) {
-        return ResponseEntity.ok(service.findByFilters(name,activeSelection,pageable));
+            @RequestParam(required = false) String name, @RequestParam(required = false) String activeSelection) {
+        return ResponseEntity.ok(service.findByFilters(name, activeSelection, pageable));
     }
 
-    
     @GetMapping("/{id:[0-9]+}")
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<?> getById(@PathVariable Long id) {
@@ -88,5 +87,4 @@ public abstract class BaseController<D, S extends CommonService<D>> {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
 
-    
 }

@@ -33,22 +33,23 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                                 page.isLast());
         }
 
-
         @Transactional(readOnly = true)
         @Override
         public PageResponseDto<D> findByFilters(String name, String activeSelection, Pageable pageable) {
                 Boolean active = null;
 
                 if (activeSelection != null) {
-                        if (activeSelection.isBlank() || activeSelection.equals("1"))//active/inactive
+                        activeSelection = activeSelection.trim();
+                        if (activeSelection.isBlank() || activeSelection.equals("1"))// active/inactive
                                 active = null;
-                        if (activeSelection.equals("2"))//only active
+                        else if (activeSelection.equals("2"))// only active
                                 active = true;
-                        if (activeSelection.equals("3"))//only inactive
+                        else if (activeSelection.equals("3"))// only inactive
                                 active = false;
+
                 }
 
-                name = (name != null && !name.isBlank() ? name : null);
+                name = (name != null && !name.isBlank() ? name.trim() : null);
 
                 Page<D> page = repository.findByFilters(name, active, pageable)
                                 .map(entity -> mapper.toDto(entity));
