@@ -33,6 +33,21 @@ public abstract class CommonServiceImpl<D, E extends BaseEntity, R extends BaseR
                                 page.isLast());
         }
 
+        @Override
+        @Transactional(readOnly = true)
+        public PageResponseDto<D> findAllByActiveTrue(Pageable pageable) {
+                Page<D> page = repository.findAllByActiveTrue(pageable)
+                                .map(entity -> mapper.toDto(entity));
+
+                return new PageResponseDto<D>(page.getContent(),
+                                page.getNumber(),
+                                page.getSize(),
+                                page.getTotalElements(),
+                                page.getTotalPages(),
+                                page.isFirst(),
+                                page.isLast());
+        }
+
         @Transactional(readOnly = true)
         @Override
         public PageResponseDto<D> findByFilters(String name, String activeSelection, Pageable pageable) {

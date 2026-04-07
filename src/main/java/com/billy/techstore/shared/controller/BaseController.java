@@ -34,6 +34,12 @@ public abstract class BaseController<D, S extends CommonService<D>> {
         return ResponseEntity.ok(service.findAll(pageable));
     }
 
+    @GetMapping("/active")
+    @PreAuthorize("permitAll()")
+    public ResponseEntity<?> getPageActive(@PageableDefault(page = 0, size = 10) Pageable pageable) {
+        return ResponseEntity.ok(service.findAllByActiveTrue(pageable));
+    }
+
     @GetMapping("/by-filters")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getPageByFilters(@PageableDefault(page = 0, size = 10) Pageable pageable,

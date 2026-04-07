@@ -7,6 +7,8 @@ import com.billy.techstore.shared.dto.PageResponseDto;
 public interface CommonService<D> {
     PageResponseDto<D> findAll(Pageable pageable);
 
+    PageResponseDto<D> findAllByActiveTrue(Pageable pageable);
+
     PageResponseDto<D> findByFilters(String name, String activeSelection, Pageable pageable) ;
 
     D findById(Long id);
