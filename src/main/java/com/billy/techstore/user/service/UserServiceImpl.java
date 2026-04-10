@@ -51,6 +51,10 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
     public UserDto save(UserDto dto) {
         checkUsernameOrEmailDuplicate(dto.getUsername(), dto.getEmail(), null);
         User user = mapper.toEntity(dto);
+        user.setName(user.getName().trim());
+        user.setLastname(user.getLastname().trim());
+        user.setEmail(user.getEmail().trim());
+        user.setUsername(user.getUsername().trim());
 
         // Contraseña temporal (debe cambiarse luego)
         user.setPassword(passwordEncoder.encode("tienda2026"));
@@ -74,10 +78,10 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
 
         User userDb = repository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException());
-        userDb.setName(dto.getName());
-        userDb.setLastname(dto.getLastname());
-        userDb.setEmail(dto.getEmail());
-        userDb.setUsername(dto.getUsername());
+        userDb.setName(dto.getName().trim());
+        userDb.setLastname(dto.getLastname().trim());
+        userDb.setEmail(dto.getEmail().trim());
+        userDb.setUsername(dto.getUsername().trim());
 
         return mapper.toDto(repository.save(userDb));
     }
@@ -110,15 +114,15 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
 
     private void checkUsernameOrEmailDuplicate(String username, String email, Long id) {
         if (id != null) {// for updates
-            if (repository.existsByUsernameAndIdNot(username, id)) {
+            if (repository.existsByUsernameAndIdNot(username.trim(), id)) {
                 throw new DuplicateEntityException("User", "username", username);
-            } else if (repository.existsByEmailAndIdNot(email, id)) {
+            } else if (repository.existsByEmailAndIdNot(email.trim(), id)) {
                 throw new DuplicateEntityException("User", "email", email);
             }
         } else {// for new entities
-            if (repository.existsByUsername(username)) {
+            if (repository.existsByUsername(username.trim())) {
                 throw new DuplicateEntityException("User", "username", username);
-            } else if (repository.existsByEmail(email)) {
+            } else if (repository.existsByEmail(email.trim())) {
                 throw new DuplicateEntityException("User", "email", email);
             }
         }
