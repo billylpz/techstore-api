@@ -17,10 +17,11 @@ public class RegisterRequest {
     private String lastname;
 
     @NotBlank
-    @Size(min = 2)
+     @Size(min = 5, max = 30)
     private String username;
 
     @NotBlank
+    @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres")
     private String password;
 
     @NotBlank

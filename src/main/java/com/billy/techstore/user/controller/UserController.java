@@ -1,11 +1,14 @@
 package com.billy.techstore.user.controller;
 
+import java.util.Collections;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.billy.techstore.shared.controller.BaseController;
+import com.billy.techstore.user.dto.PasswordChangeRequestDto;
 import com.billy.techstore.user.dto.UserDto;
 import com.billy.techstore.user.service.UserService;
 
@@ -46,6 +50,15 @@ public class UserController extends BaseController<UserDto, UserService> {
     @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal.id")
     public ResponseEntity<?> put(@RequestBody @Valid UserDto dto, BindingResult rs, @PathVariable Long id) {
         return super.put(dto, rs, id);
+    }
+
+    @PatchMapping("/change-password")
+    public ResponseEntity<?> changePassword(@RequestBody @Valid PasswordChangeRequestDto request, BindingResult rs) {
+        if (rs.hasErrors()) {
+            return validate(rs);
+        }
+        service.changePassword(request);
+        return ResponseEntity.ok().body(Collections.singletonMap("message", "Contraseña actualizada correctamente"));
     }
 
 }

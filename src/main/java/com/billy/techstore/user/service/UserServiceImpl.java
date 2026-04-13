@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,9 +13,11 @@ import com.billy.techstore.shared.dto.PageResponseDto;
 import com.billy.techstore.shared.exception.DuplicateEntityException;
 import com.billy.techstore.shared.mapper.UserMapper;
 import com.billy.techstore.shared.service.CommonServiceImpl;
+import com.billy.techstore.user.dto.PasswordChangeRequestDto;
 import com.billy.techstore.user.dto.UserDto;
 import com.billy.techstore.user.entity.Role;
 import com.billy.techstore.user.entity.User;
+import com.billy.techstore.user.exception.InvalidPasswordException;
 import com.billy.techstore.user.exception.UserNotFoundException;
 import com.billy.techstore.user.repository.RoleRepository;
 import com.billy.techstore.user.repository.UserRepository;
@@ -103,6 +106,35 @@ public class UserServiceImpl extends CommonServiceImpl<UserDto, User, UserReposi
         user.addRole(userRole);
 
         return mapper.toDto(repository.save(user));
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(PasswordChangeRequestDto request) {
+        User userDetails = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (userDetails.getId() == null) {
+            throw new RuntimeException("No se pudo identificar al usuario autenticado");
+        }
+
+        User userDb = repository.findById(userDetails.getId())
+                .orElseThrow(() -> new UserNotFoundException());
+
+
+        if (!passwordEncoder.matches(request.getCurrentPassword().trim(), userDb.getPassword())) {
+            throw new InvalidPasswordException("La contraseña actual no coincide!");
+        }
+
+        // Opcional
+        // if (passwordEncoder.matches(request.getNewPassword(), userDb.getPassword()))
+        // {
+        // throw new RuntimeException("La nueva contraseña no puede ser igual a la
+        // actual");
+
+        // }
+
+        userDb.setPassword(passwordEncoder.encode(request.getNewPassword().trim()));
+        repository.save(userDb);
     }
 
     /*------------ Helpers*/
