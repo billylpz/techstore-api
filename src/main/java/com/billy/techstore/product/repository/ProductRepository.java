@@ -1,5 +1,7 @@
 package com.billy.techstore.product.repository;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -14,4 +16,6 @@ public interface ProductRepository extends BaseRepository<Product> {
             "AND(:brandId IS NULL OR p.brand.id=:brandId) "+
             "AND p.active=TRUE")
     Page<Product> findAllByFilterOnlyActive(String name, Long categoryId, Long brandId, Pageable pageable);
+
+    List<Product> findByIdIn(List<Long> ids);
 }
