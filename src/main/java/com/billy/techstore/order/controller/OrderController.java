@@ -18,23 +18,35 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.billy.techstore.order.dto.OrderDto;
 import com.billy.techstore.order.service.OrderService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RequestMapping("/api/orders")
 @RestController
 @RequiredArgsConstructor
+@Tag(name = "Orders", description = "Operaciones relacionadas con la gestión de ordenes.")
 public class OrderController {
     private final OrderService service;
 
     @GetMapping("/history")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "Listar todas las órdenes del usuario", description = "Obtiene una página de todas las órdenes creadas por el usuario.\n\n"
+            +
+            "**Restricciones:** \n" +
+            "* Un usuario **Autenticado** sólo puede consultar órdenes de sí mismo (su ID del token).")
     public ResponseEntity<?> getPageAllMyOrders(@PageableDefault(page = 0, size = 5) Pageable pageable) {
         return ResponseEntity.ok(service.findAllPageByUserId(pageable));
     }
 
     @GetMapping("/history/pdf/{orderId}")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "Obtener pdf de la orden del usuario", description = "Permite ver en pdf la orden del usuario.\n\n"
+            +
+            "**Restricciones:** \n" +
+            "* El usuario **Autenticado** sólo puede ver la pdf de las órdenes creadas por él.")
     public ResponseEntity<byte[]> exportOrderPdf(@PathVariable Long orderId) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=pedido_" + orderId + ".pdf")
@@ -43,6 +55,9 @@ public class OrderController {
     }
 
     @GetMapping("/{id:[0-9]+}")
+    @Operation(summary = "Obtener la orden por ID", description = "Busca una orden en la base de datos. \n\n" +
+            "**Restricciones de acceso:** \n" +
+            "* Un usuario **Autenticado** sólo puede consultar órdenes de sí mismo (su ID del token).")
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public ResponseEntity<?> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.findById(id));
@@ -50,6 +65,10 @@ public class OrderController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN','USER')")
+    @Operation(summary = "Persistencia de una orden.", description = "Permite guardar una orden en la base de datos.\n\n"
+            +
+            "**Restricciones:** \n\n" +
+            "* Operación exclusiva para usuarios con rol **ADMIN**,**USER**.")
     public ResponseEntity<?> post(@RequestBody @Valid OrderDto dto, BindingResult rs) {
         if (rs.hasErrors()) {
             return validate(rs);
