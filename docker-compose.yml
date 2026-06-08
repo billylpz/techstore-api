@@ -1,5 +1,5 @@
 services:
-  mysql-db:
+  mysql-db: ## contenedor MySQL
     image: mysql:8.4.7
     container_name: mysql-db
     restart: always
@@ -10,8 +10,8 @@ services:
       - "3303:${MYSQL_PORT}"
     networks:
       - mi-red
-
-  tech-store:
+ 
+  tech-store: ## contenedor de la aplicación 'tech-store'
     build: .
     container_name: tech-store
     restart: always
@@ -30,6 +30,7 @@ services:
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
-networks:
+      
+networks: ## networks
   mi-red:
     name: mi-red
