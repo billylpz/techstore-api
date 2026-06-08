@@ -1,0 +1,35 @@
+services:
+  mysql-db:
+    image: mysql:8.4.7
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DB_NAME}
+    ports:
+      - "3303:${MYSQL_PORT}"
+    networks:
+      - mi-red
+
+  tech-store:
+    build: .
+    container_name: tech-store
+    restart: always
+    depends_on:
+      - mysql-db
+    ports:
+      - "8080:8080"
+    networks:
+      - mi-red
+    environment:
+      MYSQL_HOST_URL: ${MYSQL_HOST_URL}
+      MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_DB_NAME: ${MYSQL_DB_NAME}
+      MYSQL_USERNAME: ${MYSQL_USERNAME}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+networks:
+  mi-red:
+    name: mi-red
