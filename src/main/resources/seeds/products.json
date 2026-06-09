@@ -1,0 +1,90 @@
+[
+  {
+    "name": "LAPTOP ASUS TUF GAMING FX607VJ-RL016, INTEL CORE 5 210H 2.2/4.8 GHZ, DDR4 8GB, SSD M.2 512GB, PANTALLA LED 15.6\" FHD IPS 1920 X 1080 144 Hz, VIDEO NVIDIA RTX 3050 6GB, S.O. FREE",
+    "description": "FORMATO NOTEBOOK\nDESCRIPCION MARCA ASUS\nMODELO FX607VJ-RL016\nPART NUMBER 90NR0MZ6-M000P0\nCOLOR: MECHA GRAY\nTAMAÑO PANTALLA: 15.6 Pulgadas",
+    "price": 3094.00,
+    "stock": 100,
+    "brand": { "id": 8 },
+    "category": { "id": 1 }
+  },
+  {
+    "name": "MEMORIA RAM DDR5 16GB BUS 6000 MHZ KINGSTON FURY BEAST, RGB, CL36",
+    "description": "Capacidades Individuales: 16GB\nVelocidades 6000Mt/seg,\nLatencias CL36\nTemperatura de funcionamiento 0 °C a 85 °C\nDimensiones 133,35 mm x 42,23 mm x 7,11 mm",
+    "price": 992.64,
+    "stock": 100,
+    "brand": { "id": 3 },
+    "category": { "id": 2 }
+  },
+  {
+    "name": "MEMORIA RAM DDR5 32GB BUS 5200 MHZ CORSAIR VENGEANCE BLACK, CL40",
+    "description": "Latencia probada: 40-40-40-77\nVelocidad probada: 5200 toneladas métricas/s\nVoltaje probado: 1,25 V\nVoltaje SPD: 1,1 V\nClasificación de velocidad: PC5-41600 (DDR5-5200)",
+    "price": 1661.44,
+    "stock": 100,
+    "brand": { "id": 9 },
+    "category": { "id": 2 }
+  },
+  {
+    "name": "MEMORIA RAM DDR4 16GB BUS 3200 MHZ KINGSTON FURY BEAST BLACK RGB, CL16",
+    "description": "Capacidades Individuales 16 GB\nVelocidades 3200 MT\nLatencias CL16\nVoltaje 1,35V\nTemperatura de funcionamiento De 0 °C a 70 °C\nDimensiones 133,35 mm x 43 mm x 8,2 mm",
+    "price": 112.00,
+    "stock": 99,
+    "brand": { "id": 3 },
+    "category": { "id": 2 }
+  },
+  {
+    "name": "Mouse Gamer Logitech g502",
+    "description": "Mouse Gamer 1500dpi",
+    "price": 300.00,
+    "stock": 150,
+    "brand": { "id": 6 },
+    "category": { "id": 4 }
+  },
+  {
+    "name": "MOUSE GAMING ANTRYX CHROME STORM M660, 7200 DPI, RGB, USB",
+    "description": "Número de pieza: AGM-M660K\nBotones: 7\nDurabilidad: 10 millones de clics\nPESO: 126GR\nTAMAÑO: (L) 125 x (W) 63 x (H) 40 mm\nConexión: USB\nLONGITUD DEL CABLE: 1.6M",
+    "price": 51.04,
+    "stock": 1230,
+    "brand": { "id": 6 },
+    "category": { "id": 4 }
+  },
+  {
+    "name": "LAPTOP LENOVO LEGION PRO 5 16IRX10, INTEL CORE I9 14900HX 5.8 GHZ, DDR5 32GB, SSD 1TB, VIDEO RTX 5060 8GB, PANTALLA IPS 16\" 144hz",
+    "description": "FORMATO NOTEBOOK\nDESCRIPCION MARCA LENOVO\nMODELO LEGION PRO 5 16IRX10\nPART NUMBER 83NN0058LM\nCOLOR ECLIPSE BLACK (NEGRO)",
+    "price": 2000.00,
+    "stock": 100,
+    "brand": { "id": 7 },
+    "category": { "id": 1 }
+  },
+  {
+    "name": "LAPTOP HP VICTUS 15-FB3022LA, RYZEN 7 7445HS 4.7 GHZ, DDR5 16GB, SSD M.2 512GB, VIDEO GDDR6 NVIDIA RTX 4050 6GB, PANTALLA IPS LED FHD 15.6\", S.O. FREE",
+    "description": "FORMATO NOTEBOOK\nDESCRIPCION MARCA HP\nMODELO VICTUS GAMING 15-FB3022LA\nPART NUMBER BT4F2LA#ABM\nCOLOR PLATA MICA",
+    "price": 3836.80,
+    "stock": 100,
+    "brand": { "id": 2 },
+    "category": { "id": 1 }
+  },
+  {
+    "name": "PC AMD R5 8400F + RX 7600 XFX SPEEDSTER SWFT 210",
+    "description": "1   PROCESADOR AMD RYZEN 5 8400F 4.2 GHz, 16MB, AM5 (P.N.: 100-100001591BOX)    \n1   TARJETA DE VIDEO GDDR6 8GB RX 7600 XFX SPEEDSTER SWFT 210 AMD RADEON 128 BITS (P.N.: RX-76PSWFTFY)  \n1   PLACA MADRE MSI B650M GAMING WIFI, AM5, DDR5 (P.N.: B650M GAMING WIFI)  \n2   MEMORIA RAM DDR5 16GB BUS 5600 MHZ KINGSTON FURY BEAST BLACK, CL40 (P.N.: KF556C40BB-16)    \n1   SSD M.2 500GB MSI SPATIUM M450 PCIe 4.0 x4 NVMe (P.N.: SM450N500)   \n1   CASE ENKORE WINNER 5002 BLACK, FAN X 4 RGB, SIN FUENTE, VIDRIO TEMPLADO (P.N.: ENK5002) \n1   FUENTE DE PODER ANTRYX XBR-650 650W 80 PLUS BRONZE (P.N.: FP650)",
+    "price": 4623.52,
+    "stock": 100,
+    "brand": { "id": 11 },
+    "category": { "id": 8 }
+  },
+  {
+    "name": "PC AMD R5 5500 + RTX 3050 MSI VENTUS 2X + CASE HALION TORNADO",
+    "description": "1 PROCESADOR AMD RYZEN 5 5500 3.6 GHz, 16MB, AM4 (P.N.: 100-100000457BOX)\n1    TARJETA DE VIDEO GDDR6 6GB RTX 3050 MSI VENTUS 2X OC NVIDIA GEFORCE 96 BITS (P.N.: RTX 3050 VENTUS 2X 6G OC)    \n1   PLACA ASUS PRIME A520M-K, AM4, DDR4 (P.N.: 90MB1500-M0EAYO)\n2    MEMORIA RAM DDR4 8GB BUS 3200 MHZ HIKSEMI ARMOR WHITE (P.N.: HSC408U32E2_8G)\n1   SSD M.2 512GB ADATA LEGEND 710, GEN 3 x4, NVME, C/DISIPADOR (P.N.: ALEG-710-512GCS) \n1   CASE HALION TORNADO 04BK BLACK 600W, FAN X 4 ARGB, VIDRIO TEMPLADO (P.N.: 04BK)",
+    "price": 2460.48,
+    "stock": 100,
+    "brand": { "id": 11 },
+    "category": { "id": 8 }
+  },
+  {
+    "name": "PC AMD R5 5500 + RTX 5060 GIGABYTE EAGLE ICE + CASE HALION SNAKE WHITE",
+    "description": "1 PROCESADOR AMD RYZEN 5 5500 3.6 GHz, 16MB, AM4 (P.N.: 100-100000457BOX) \n1   TARJETA DE VIDEO GDDR7 8GB RTX 5060 GIGABYTE EAGLE ICE NVIDIA GEFORCE 128 BITS (P.N.: GV-N5060EAGLEOC ICE-8GD)  \n1   PLACA ASUS PRIME A520M-K, AM4, DDR4 (P.N.: 90MB1500-M0EAYO) \n2   MEMORIA RAM DDR4 8GB BUS 3200 MHZ HIKSEMI ARMOR WHITE (P.N.: HSC408U32E2_8G)    \n1   SSD M.2 500GB WESTERN DIGITAL GREEN SN350 NVMe (P.N.: WDS500G2G0C)  \n1   FUENTE DE PODER ANTRYX XBR-550 550W 80 PLUS BRONZE (P.N.: FP550)    \n1   CASE HALION SNAKE WHITE, RGB FAN X 4, VIDRIO TEMPLADO, SIN FUENTE (P.N.: C482TG)",
+    "price": 3273.60,
+    "stock": 100,
+    "brand": { "id": 11 },
+    "category": { "id": 8 }
+  }
+]
