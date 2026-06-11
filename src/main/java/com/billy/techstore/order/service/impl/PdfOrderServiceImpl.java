@@ -61,14 +61,14 @@ public class PdfOrderServiceImpl implements PdfOrderService {
             for (OrderItemDto item : order.getOrderItems()) {
                 table.addCell(item.getProduct().getName());
                 table.addCell(String.valueOf(item.getQuantity()));
-                table.addCell("S/. " + item.getPrice());
-                table.addCell("S/. " + (item.getSubTotalAmount()));
+                table.addCell("S/. " + String.format("%.2f", item.getPrice()));
+                table.addCell("S/. " + String.format("%.2f", item.getSubTotalAmount()));
             }
 
             document.add(table);
 
             // Total final
-            Paragraph total = new Paragraph("\nTotal a Pagar: S/. " + order.getTotalAmount(), fontTitle);
+            Paragraph total = new Paragraph("\nTotal a Pagar: S/. " + String.format("%.2f", order.getTotalAmount()), fontTitle);
             total.setAlignment(Paragraph.ALIGN_RIGHT);
             document.add(total);
 
